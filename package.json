@@ -1,12 +1,14 @@
 {
-  "name": "lab4",
+  "name": "sentencje",
   "version": "1.0.0",
-  "description": "",
+  "description": "Serwer sentencji – laboratoria Node.js",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "author": "Yaroslav Hordiienko",
+  "license": "ISC",
+  "type": "module"
 }
