@@ -1,4 +1,4 @@
-const czas = 0;
+const czas = 3000;
 
 console.log('Początek skryptu...');
 setTimeout(() => {
