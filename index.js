@@ -1,5 +1,7 @@
 import http from "node:http";
 import fs from "node:fs/promises";
+import path from "node:path";
+import { Worker } from "node:worker_threads";
 const PORT = 3000;
 function wyslij(res, status, tresc, typ = "text/plain") {
   res.writeHead(status, { "Content-Type": `${typ}; charset=utf-8` });
@@ -7,6 +9,15 @@ function wyslij(res, status, tresc, typ = "text/plain") {
 }
 function czekaj(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+// uruchamia obliczenia w osobnym wątku, żeby nie blokować serwera
+function raportWWatku(ms) {
+  return new Promise((resolve, reject) => {
+    const plik = path.join(import.meta.dirname, "raport-worker.js");
+    const watek = new Worker(plik, { workerData: { ms } });
+    watek.once("message", resolve);
+    watek.once("error", reject);
+  });
 }
 async function zbudujStrone() {
   const [json, szablon] = await Promise.all([
@@ -33,6 +44,13 @@ const server = http.createServer(async (req, res) => {
   } else if (req.url === "/czekaj") {
     await czekaj(5000); // 5 s czekania na timer
     wyslij(res, 200, "Gotowe (setTimeout – 5 s czekania)");
+  } else if (req.url === "/raport-watek") {
+    try {
+      wyslij(res, 200, await raportWWatku(5000)); // obliczenia w workerze bez blokowania pętli zdarzeń
+    } catch (err) {
+      console.error(err);
+      wyslij(res, 500, "Błąd serwera");
+    }
   } else {
     wyslij(res, 404, `Nie znaleziono: ${req.url}`);
   }
