@@ -1,38 +1,25 @@
 import express from 'express';
-import fs from 'node:fs/promises';
 import { sledzenie } from './lib/sledzenie.js';
+import trasy from './lib/trasy.js';
 
 const PORT = 3000;
 const app = express();
 
-async function wczytajSentencje() {
-  const tekst = await fs.readFile('dane/sentencje.json', 'utf8');
-  return JSON.parse(tekst);
-}
-
 app.use(express.static('public'));
-
-app.get('/api/powitanie', (req, res) => {
-  res.send('Witaj z Expressa!');
-});
-
-app.get('/api/sentencje', async (req, res) => {
-  const sentencje = await wczytajSentencje();
-  res.json(sentencje);
-});
-
-app.get('/api/sentencje/:numer', async (req, res) => {
-  const sentencje = await wczytajSentencje();
-  const tekst = sentencje[Number(req.params.numer)];
-  if (tekst === undefined) {
-    res.status(404).json({ blad: 'Nie ma sentencji o takim numerze' });
-    return;
-  }
-  res.json({ tekst });
-});
+app.use(sledzenie);
+app.use(trasy);
 
 const server = app.listen(PORT);
 
 server.on('listening', () => {
   console.log(`Serwer działa: http://localhost:${PORT}/`);
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} jest zajęty – serwer działa już w innym terminalu?`);
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
 });
